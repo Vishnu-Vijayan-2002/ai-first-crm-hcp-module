@@ -11,16 +11,17 @@ const initialState = {
         "Tell me about the interaction in your own words - e.g. \"Met Dr. Menon in person, discussed Cardivex, she seemed positive, left 4 samples, follow up next week.\""
     }
   ],
-  isExtracting: false
+  isExtracting: false,
+  threadId: crypto.randomUUID(), // Maintain conversation thread
 };
 
 export const sendChatMessage = createAsyncThunk(
   'chat/sendChatMessage',
   async (utterance, { dispatch, getState }) => {
-    const priorState = getState().interaction;
-    const updates = await mockAgentExtract(utterance, priorState);
-    dispatch(applyAgentUpdates(updates));
-    return updates;
+    const threadId = getState().chat.threadId;
+    const response = await mockAgentExtract(utterance, threadId);
+    dispatch(applyAgentUpdates(response.updates));
+    return response;
   }
 );
 
@@ -42,11 +43,8 @@ const chatSlice = createSlice({
       })
       .addCase(sendChatMessage.fulfilled, (state, action) => {
         state.isExtracting = false;
-        const fields = Object.keys(action.payload).filter((f) => f !== 'notesSummary');
-        const summary = fields.length
-          ? `Captured: ${fields.join(', ')}. Anything else to add, or shall I save this?`
-          : "Got it - noted. Anything else, or should I save this interaction?";
-        state.messages.push({ id: crypto.randomUUID(), role: 'agent', text: summary });
+        // Use the actual conversational response from the LangGraph agent
+        state.messages.push({ id: crypto.randomUUID(), role: 'agent', text: action.payload.agent_response });
       })
       .addCase(sendChatMessage.rejected, (state) => {
         state.isExtracting = false;

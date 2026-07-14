@@ -1,11 +1,20 @@
 import { createSlice } from '@reduxjs/toolkit';
 
+// Date/Time always come from the system clock - the AI is never allowed
+// to set or reset these (see mockLlmExtract.js / tools.py).
+function nowDate() {
+  return new Date().toISOString().slice(0, 10);
+}
+function nowTime() {
+  return new Date().toTimeString().slice(0, 5);
+}
+
 const initialState = {
   hcpName: "",
   attendees: "",
   topicsDiscussed: "",
   outcomes: "",
-  time: "",
+  time: nowTime(),
 
   hcpId: "hcp-001",
 
@@ -13,7 +22,7 @@ const initialState = {
 
   channel: "Field Visit",
 
-  date: new Date().toISOString().slice(0, 10),
+  date: nowDate(),
 
   productsDiscussed: [],
 
@@ -42,6 +51,9 @@ const interactionSlice = createSlice({
       state.status = 'draft';
     },
     toggleProduct(state, action) {
+      if (!Array.isArray(state.productsDiscussed)) {
+        state.productsDiscussed = [];
+      }
       const product = action.payload;
       const idx = state.productsDiscussed.indexOf(product);
       if (idx >= 0) state.productsDiscussed.splice(idx, 1);
@@ -49,20 +61,22 @@ const interactionSlice = createSlice({
       state.fieldSources.productsDiscussed = 'form';
       state.status = 'draft';
     },
-    applyAgentUpdates(state, action) {
-      // merges entity-extraction output from the LangGraph agent
-      const updates = action.payload;
-      Object.entries(updates).forEach(([field, value]) => {
-        state[field] = value;
-        state.fieldSources[field] = 'ai';
-      });
-      state.status = 'draft';
-    },
+  applyAgentUpdates(state, action) {
+  const updates = action.payload;
+
+  Object.entries(updates).forEach(([field, value]) => {
+    if (field === "date" || field === "time") return;
+    state[field] = value;
+    state.fieldSources[field] = "ai";
+  });
+
+  state.status = "draft";
+},
     markLogged(state) {
       state.status = 'logged';
     },
     resetInteraction(state) {
-      return { ...initialState, hcpId: state.hcpId };
+      return { ...initialState, date: nowDate(), time: nowTime(), hcpId: state.hcpId };
     },
     setHcp(state, action) {
       state.hcpId = action.payload;

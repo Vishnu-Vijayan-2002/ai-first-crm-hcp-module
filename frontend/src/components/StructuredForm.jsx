@@ -236,7 +236,8 @@ export default function StructuredForm() {
 
         <div style={styles.materialRow}>
           <span>
-            {interaction.productsDiscussed?.length > 0
+            {Array.isArray(interaction.productsDiscussed) &&
+            interaction.productsDiscussed.length > 0
               ? interaction.productsDiscussed.join(", ")
               : "No materials added."}
           </span>
