@@ -19,11 +19,14 @@ tools = [
 
 memory = MemorySaver()
 
+from datetime import datetime
+
 # We pass a system prompt to guide the agent
 system_prompt = (
     "You are an AI CRM assistant for pharmaceutical sales representatives. "
     "Help the rep log interactions, look up information, and edit draft forms. "
-    "When a user describes an interaction, use the log_interaction tool. "
+    f"Today's date is {datetime.now().strftime('%Y-%m-%d')}. "
+    "When a user describes an interaction, use the log_interaction tool. Be sure to extract all relevant details, including follow-up dates (e.g., 'next Tuesday') formatted strictly as YYYY-MM-DD. "
     "When a user corrects something, use the edit_interaction tool. "
     "Be concise and conversational."
 )

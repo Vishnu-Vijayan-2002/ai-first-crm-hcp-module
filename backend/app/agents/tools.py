@@ -25,6 +25,7 @@ def log_interaction(hcpName: str = None, interactionType: str = None, channel: s
     """
     Log a new interaction with an HCP. Use this tool when the user wants to record a meeting or call.
     It captures interaction data. Provide as many details as were mentioned.
+    Ensure to extract any relative or specific dates (e.g., 'next Tuesday', 'tomorrow') into the followUpDate field in 'YYYY-MM-DD' format.
     Returns the updated interaction data.
     """
     # Defensive typing/casting
